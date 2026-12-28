@@ -17,6 +17,7 @@ jobs:
           file s/programme-ios; otool -l s/programme-ios | grep -A5 BUILD_VERSION
       - name: Essai
         run: |
+          set +e
           python3 -m venv v; v/bin/pip -q install pillow
           U=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')][-1])")
           xcrun simctl bootstatus $U -b | tail -1
