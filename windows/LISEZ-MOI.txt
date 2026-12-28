@@ -1,0 +1,21 @@
+JOJO SPORT CO - VERSION WINDOWS
+
+1. Décompresse le dossier où tu veux.
+2. Double-clique sur « Jojo Sport Co.exe ». Rien à installer.
+
+Si Windows affiche « Windows a protégé votre ordinateur » : clique sur
+« Informations complémentaires », puis « Exécuter quand même ». Ce message
+apparaît parce que le programme n'est pas signé par un éditeur payant.
+
+Il faut Microsoft Edge (déjà présent sur Windows 10 et 11) ou Google Chrome.
+F11 : plein écran.
+
+Le jeu marche sans internet. Internet sert seulement à jouer en ligne avec
+un code et à enregistrer les records.
+
+CLAVIER   ZQSD ou flèches : bouger       Maj : courir
+          Espace passe, J tir ou tacle (maintenir pour doser), K lob
+          L saut ou feinte, E coup spécial, F objet, Échap pause
+MANETTE   A passe, X tir, B lob, Y saut, RT courir, RB spécial, LB objet
+          Une manette = joueur 1, ou joueur 2 si tu joues à deux.
+CASQUE    Casque relié au PC : bouton « Jouer en VR » avant le match

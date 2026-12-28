@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<script src="quitter-vr.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Jojo Sport Co : tous les sports collectifs en 3D</title>
+<meta name="description" content="Football, rugby, handball, basket, baseball, softball, volley, ballon prisonnier, hockey et ultimate en 3D. Seul, à deux ou en ligne par code, sur PC, téléphone et casque VR.">
+<meta property="og:title" content="Jojo Sport Co"><meta property="og:description" content="Dix sports collectifs en 3D. PC, téléphone, casque VR et Windows."><meta property="og:image" content="https://johnmooz.github.io/jojo-sportCo/img/partage.jpg">
+<meta name="theme-color" content="#174a94"><link rel="icon" href="img/icone-192.png"><link rel="apple-touch-icon" href="img/icone-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/addons/"}}</script>
+</head>
+<body>
+<div id="scene"></div>
+
+<main id="accueil" class="ecran sol">
+  <header><h1>Jojo <br>Sport Co</h1><div id="record" class="record"></div></header>
+  <div id="sports"></div>
+  <p id="sDesc"></p>
+  <div class="actions">
+    <button class="gros premier" data-va="match">Match<span>seul ou à deux ici</span></button>
+    <button class="gros" data-va="ligne">En ligne<span>avec un code, gratuit</span></button>
+    <button class="gros" data-va="tournoi">Tournoi<span>trois tours, une coupe</span></button>
+    <button class="gros" data-va="olympiades">Olympiades<span>cinq sports à la suite</span></button>
+  </div>
+  <nav class="bas"><button data-va="entrainement">Entraînement</button><button data-va="options">Options</button><button data-va="aide">Commandes</button><a id="win" href="Jojo_Sport_Co_Windows.zip" download>Version Windows</a></nav>
+</main>
+
+<main id="reglages" class="ecran sol panneau" hidden>
+  <header><button class="retour" data-va="retour" aria-label="Retour">‹</button><h2 id="rTitre"></h2></header>
+  <div id="onglets" role="tablist"></div>
+  <div id="page"></div>
+  <footer><button id="jouer" class="principal">Jouer</button><button id="jouerVR" class="second" hidden>Jouer en VR</button></footer>
+</main>
+
+<main id="ligne" class="ecran sol panneau" hidden><header><button class="retour" data-va="retour" aria-label="Retour">‹</button><h2>En ligne</h2></header><div id="ligneCorps"></div></main>
+<main id="options" class="ecran sol panneau" hidden><header><button class="retour" data-va="retour" aria-label="Retour">‹</button><h2>Options</h2></header><div id="optPage" class="defile"></div></main>
+<main id="aide" class="ecran sol panneau" hidden><header><button class="retour" data-va="retour" aria-label="Retour">‹</button><h2>Commandes</h2></header><div class="defile" id="aidePage"></div></main>
+
+<div id="hud" hidden>
+  <div id="score"></div>
+  <div id="sousScore"></div>
+  <button id="bPause" aria-label="Pause"><i></i><i></i></button>
+  <div id="annonce"></div><div id="sous"></div>
+  <div id="astuce"></div>
+  <div id="outils"><div id="jauge"><i></i><span></span></div><div id="objet" hidden></div></div>
+  <div id="touches"></div>
+  <div id="tactile">
+    <div id="zone"><div id="stick"><i></i></div></div>
+    <div id="boutons"><button data-b="objet">Objet</button><button data-b="special">Spécial</button><button data-b="saut">Saut</button><button data-b="lob">Lob</button><button data-b="passe">Passe</button><button data-b="tir">Tir</button></div>
+  </div>
+</div>
+
+<div id="pause" class="boite sol" hidden><h2>Pause</h2><button data-va="reprendre" class="principal">Reprendre</button><button data-va="recommencer">Recommencer</button><button data-va="options">Options</button><button data-va="aide">Commandes</button><button data-va="quitter">Quitter le match</button></div>
+<div id="fin" class="boite sol" hidden><h2 id="fTitre"></h2><p id="fSous"></p><table id="fStats"></table><p id="fScore"></p><div id="fBoutons"></div></div>
+<div id="charge"><b>Jojo Sport Co</b><span>On trace les lignes…</span></div>
+<div id="toast"></div>
+<script src="scores.js"></script>
+<script type="module" src="js/main.js"></script>
+</body></html>
