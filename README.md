@@ -2,10 +2,11 @@
 
 Dix sports collectifs en 3D : football, rugby, handball, basket, baseball, softball, volley, ballon prisonnier, hockey sur glace et ultimate.
 
-**Jouer : https://johnmooz.github.io/jojo-sportCo/**
+**Page du jeu : https://johnmooz.github.io/jojo-sportCo/** · **Jouer : https://johnmooz.github.io/jojo-sportCo/jeu/**
+
 **Version Windows : [Jojo_Sport_Co_Windows.zip](Jojo_Sport_Co_Windows.zip)** (décompresser, puis double-cliquer sur l'exécutable)
 
-![Jojo Sport Co](img/partage.jpg)
+![Jojo Sport Co](jeu/img/partage.jpg)
 
 - PC, téléphone (tactile ou manette Bluetooth), casque VR (sur le terrain ou en stade miniature), application Windows
 - Seul, à deux sur le même écran, ou en ligne avec un code à 4 lettres : gratuit, sans compte, jusqu'à 8 joueurs
@@ -18,10 +19,10 @@ Dix sports collectifs en 3D : football, rugby, handball, basket, baseball, softb
 
 | Dossier | Contenu |
 |---|---|
-| `js/sports.js` | réglages : sports, ballons, sols, lieux, équipes, joueurs, coups spéciaux, objets |
-| `js/sim/` | règles, physique et ordinateurs (`terr` sports de terrain, `volley`, `prison`, `baseball`), copie réseau (`miroir`) |
-| `js/perso.js`, `js/objets3d.js`, `js/terrain.js`, `js/lieux.js`, `js/view.js` | personnages, ballons, terrains, décors, affichage |
-| `js/net.js`, `js/vr.js`, `js/input.js`, `js/audio.js` | réseau, casque, commandes, sons |
+| `jeu/js/sports.js` | réglages : sports, ballons, sols, lieux, équipes, joueurs, coups spéciaux, objets |
+| `jeu/js/sim/` | règles, physique et ordinateurs (`terr` sports de terrain, `volley`, `prison`, `baseball`), copie réseau (`miroir`) |
+| `jeu/js/perso.js`, `jeu/js/objets3d.js`, `jeu/js/terrain.js`, `jeu/js/lieux.js`, `jeu/js/view.js` | personnages, ballons, terrains, décors, affichage |
+| `jeu/js/net.js`, `jeu/js/vr.js`, `jeu/js/input.js`, `jeu/js/audio.js` | réseau, casque, commandes, sons |
 | `windows/` | code du lanceur Windows (`sh construire.sh`) |
 
 Bibliothèques : three.js et PeerJS (licence MIT), polices Bricolage Grotesque et Onest (OFL).

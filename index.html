@@ -1,61 +1,92 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script src="quitter-vr.js"></script>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Jojo Sport Co : tous les sports collectifs en 3D</title>
-<meta name="description" content="Football, rugby, handball, basket, baseball, softball, volley, ballon prisonnier, hockey et ultimate en 3D. Seul, à deux ou en ligne par code, sur PC, téléphone et casque VR.">
-<meta property="og:title" content="Jojo Sport Co"><meta property="og:description" content="Dix sports collectifs en 3D. PC, téléphone, casque VR et Windows."><meta property="og:image" content="https://johnmooz.github.io/jojo-sportCo/img/partage.jpg">
-<meta name="theme-color" content="#174a94"><link rel="icon" href="img/icone-192.png"><link rel="apple-touch-icon" href="img/icone-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="style.css">
-<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/addons/"}}</script>
+<meta charset="UTF-8">
+<script>/* un lien d'invitation avec un code va droit au jeu */if(/[?&]code=/.test(location.search))location.replace('jeu/'+location.search)</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jojo Sport Co : jouer sur PC, téléphone, casque VR et Windows</title>
+<meta name="description" content="Dix sports collectifs en 3D, gratuits : dans le navigateur, sur téléphone, en casque VR et sur PC Windows.">
+<meta property="og:title" content="Jojo Sport Co"><meta property="og:description" content="Dix sports collectifs en 3D. PC, téléphone, casque VR et Windows."><meta property="og:image" content="https://johnmooz.github.io/jojo-sportCo/jeu/img/partage.jpg">
+<meta name="theme-color" content="#174a94"><link rel="icon" href="jeu/img/icone-192.png">
+<style>
+@font-face{font-family:"Bricolage Grotesque";src:url(jeu/fonts/bricolage.woff2) format("woff2");font-weight:200 800;font-stretch:75% 100%;font-display:swap}
+@font-face{font-family:"Onest";src:url(jeu/fonts/onest.woff2) format("woff2");font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:#174a94;color:#fff;font:17px/1.55 "Onest",system-ui,sans-serif}
+.w{width:min(1080px,100%);margin:0 auto;padding:0 20px}
+header{min-height:min(66vh,600px);display:flex;align-items:flex-end;background:linear-gradient(#174a9400 45%,#174a94),url(images/accueil.webp) center/cover}
+header .w{padding-bottom:18px}
+h1,h2,h3{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-stretch:80%;line-height:1;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(56px,12vw,124px);margin-bottom:12px;text-shadow:0 3px 22px #0b2a5b}
+h2{font-size:clamp(32px,5vw,46px);margin:54px 0 16px}
+p{margin:0 0 12px;max-width:66ch}header p{font-size:19px;font-weight:500;text-shadow:0 1px 10px #0b2a5b}
+.r{position:absolute;top:16px;left:16px;background:#0d1b35;color:#fff;padding:10px 16px;text-decoration:none;font-weight:600}
+a{color:#ffd400}a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.liens{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.liens>div{border:2px solid #fff;background:#0f356f;padding:18px;display:flex;flex-direction:column}
+.liens h3{font-size:27px;margin-bottom:8px}.liens p{flex:1;font-size:16px;color:#d6e4fa}
+.bo{display:block;text-align:center;font-weight:700;color:#0d1b35;background:#fff;padding:14px 12px;text-decoration:none}.bo.un{background:#ffd400}.bo:hover{background:#cfe0fb}.bo.un:hover{background:#ffe566}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px 14px}
+figure{margin:0}figure img{display:block;width:100%;height:auto}figcaption{margin-top:7px;color:#d6e4fa;font-size:16px}figcaption b{color:#fff}
+ol{padding-left:22px;max-width:66ch;margin:0 0 14px}li{margin:7px 0}
+.tb{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-top:2px solid #ffffff40}thead th{border-top:0;font-weight:700;color:#ffd400}tbody th{font-weight:600}
+.n{font-size:15px;color:#d6e4fa}footer{padding:44px 0 34px}
+@media(max-width:600px){table{font-size:15px}th,td{padding-right:8px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
 </head>
 <body>
-<div id="scene"></div>
-
-<main id="accueil" class="ecran sol">
-  <header><h1>Jojo <br>Sport Co</h1><div id="record" class="record"></div></header>
-  <div id="sports"></div>
-  <p id="sDesc"></p>
-  <div class="actions">
-    <button class="gros premier" data-va="match">Match<span>seul ou à deux ici</span></button>
-    <button class="gros" data-va="ligne">En ligne<span>avec un code, gratuit</span></button>
-    <button class="gros" data-va="tournoi">Tournoi<span>trois tours, une coupe</span></button>
-    <button class="gros" data-va="olympiades">Olympiades<span>cinq sports à la suite</span></button>
-  </div>
-  <nav class="bas"><button data-va="entrainement">Entraînement</button><button data-va="options">Options</button><button data-va="aide">Commandes</button><a id="win" href="Jojo_Sport_Co_Windows.zip" download>Version Windows</a></nav>
-</main>
-
-<main id="reglages" class="ecran sol panneau" hidden>
-  <header><button class="retour" data-va="retour" aria-label="Retour">‹</button><h2 id="rTitre"></h2></header>
-  <div id="onglets" role="tablist"></div>
-  <div id="page"></div>
-  <footer><button id="jouer" class="principal">Jouer</button><button id="jouerVR" class="second" hidden>Jouer en VR</button></footer>
-</main>
-
-<main id="ligne" class="ecran sol panneau" hidden><header><button class="retour" data-va="retour" aria-label="Retour">‹</button><h2>En ligne</h2></header><div id="ligneCorps"></div></main>
-<main id="options" class="ecran sol panneau" hidden><header><button class="retour" data-va="retour" aria-label="Retour">‹</button><h2>Options</h2></header><div id="optPage" class="defile"></div></main>
-<main id="aide" class="ecran sol panneau" hidden><header><button class="retour" data-va="retour" aria-label="Retour">‹</button><h2>Commandes</h2></header><div class="defile" id="aidePage"></div></main>
-
-<div id="hud" hidden>
-  <div id="score"></div>
-  <div id="sousScore"></div>
-  <button id="bPause" aria-label="Pause"><i></i><i></i></button>
-  <div id="annonce"></div><div id="sous"></div>
-  <div id="astuce"></div>
-  <div id="outils"><div id="jauge"><i></i><span></span></div><div id="objet" hidden></div></div>
-  <div id="touches"></div>
-  <div id="tactile">
-    <div id="zone"><div id="stick"><i></i></div></div>
-    <div id="boutons"><button data-b="objet">Objet</button><button data-b="special">Spécial</button><button data-b="saut">Saut</button><button data-b="lob">Lob</button><button data-b="passe">Passe</button><button data-b="tir">Tir</button></div>
-  </div>
+<a class="r" href="https://johnmooz.github.io/news/">‹ Portail</a>
+<header><div class="w"><h1>Jojo Sport Co</h1><p>Dix sports collectifs en 3D, seul ou jusqu’à huit en ligne avec un code. Gratuit et sans compte.</p></div></header>
+<main class="w">
+<section class="liens" aria-label="Jouer">
+<div><h3>Dans le navigateur</h3><p>Sur ordinateur ou téléphone, sans rien installer. Clavier, manette ou écran tactile.</p><a class="bo un" href="jeu/">Jouer maintenant</a></div>
+<div><h3>iPhone et Android</h3><p>Ajoute le jeu à ton écran d’accueil : il s’ouvre en plein écran, comme une application.</p><a class="bo" href="#telephone">Installer sur mon téléphone</a></div>
+<div><h3>Casque VR</h3><p>Sur le terrain à la place du joueur, ou avec le stade miniature posé devant toi.</p><a class="bo" href="#casque">Jouer avec un casque</a></div>
+<div><h3>PC Windows</h3><p>Une application à décompresser puis à lancer. Elle marche sans internet.</p><a class="bo" href="Jojo_Sport_Co_Windows.zip" download>Télécharger (4 Mo)</a></div>
+</section>
+<h2>Les dix sports</h2>
+<div class="g">
+<figure><img src="images/foot.webp" width="1120" height="630" alt="Match de football dans le grand stade" loading="lazy"><figcaption><b>Football.</b> Passes, feintes, reprises de volée et têtes.</figcaption></figure>
+<figure><img src="images/rugby.webp" width="1120" height="630" alt="Plaquage près de la ligne d’essai" loading="lazy"><figcaption><b>Rugby.</b> Passe en arrière, essais, transformations et drops.</figcaption></figure>
+<figure><img src="images/hand.webp" width="1120" height="630" alt="Tir devant la zone au handball, dans le gymnase" loading="lazy"><figcaption><b>Handball.</b> Saute au-dessus de la zone, puis tire.</figcaption></figure>
+<figure><img src="images/basket.webp" width="1120" height="630" alt="Tir au panier sur le terrain du quartier" loading="lazy"><figcaption><b>Basket.</b> Dunks, contres et paniers à trois points.</figcaption></figure>
+<figure><img src="images/baseball.webp" width="1120" height="630" alt="La balle part dans le champ au baseball" loading="lazy"><figcaption><b>Baseball.</b> Frappe au bon moment et fais le tour des bases.</figcaption></figure>
+<figure><img src="images/softball.webp" width="1120" height="630" alt="Un batteur attend le lancer au softball" loading="lazy"><figcaption><b>Softball.</b> Lancer par en dessous, grosse balle, terrain court.</figcaption></figure>
+<figure><img src="images/volley.webp" width="1120" height="630" alt="Volley sur la plage au soleil couchant" loading="lazy"><figcaption><b>Volley.</b> Réception, passe, smash et contre.</figcaption></figure>
+<figure><img src="images/prisonnier.webp" width="1120" height="630" alt="Ballon prisonnier sur un toit éclairé au néon" loading="lazy"><figcaption><b>Ballon prisonnier.</b> Touche-les tous, ou attrape le ballon.</figcaption></figure>
+<figure><img src="images/hockey.webp" width="1120" height="630" alt="Tir au but au hockey, devant les montagnes" loading="lazy"><figcaption><b>Hockey sur glace.</b> Le palet rebondit sur les bandes.</figcaption></figure>
+<figure><img src="images/ultimate.webp" width="1120" height="630" alt="Passe de frisbee sur la base lunaire" loading="lazy"><figcaption><b>Ultimate.</b> Au frisbee, on ne court pas avec le disque.</figcaption></figure>
 </div>
-
-<div id="pause" class="boite sol" hidden><h2>Pause</h2><button data-va="reprendre" class="principal">Reprendre</button><button data-va="recommencer">Recommencer</button><button data-va="options">Options</button><button data-va="aide">Commandes</button><button data-va="quitter">Quitter le match</button></div>
-<div id="fin" class="boite sol" hidden><h2 id="fTitre"></h2><p id="fSous"></p><table id="fStats"></table><p id="fScore"></p><div id="fBoutons"></div></div>
-<div id="charge"><b>Jojo Sport Co</b><span>On trace les lignes…</span></div>
-<div id="toast"></div>
-<script src="scores.js"></script>
-<script type="module" src="js/main.js"></script>
-</body></html>
+<h2>Ce que tu peux choisir</h2>
+<p>12 joueurs, chacun avec son coup spécial, 8 équipes, 9 ballons (rond, ovale, de plage, pastèque…), 8 lieux et 8 sols. Tu joues un match, un tournoi en trois tours ou les Olympiades, cinq sports à la suite.</p>
+<p>Les coups spéciaux sont activés au départ, tu peux les couper. Les objets surprises (piment turbo, boule de neige, bombe confettis…) s’activent dans l’onglet Match.</p>
+<h2>Jouer en ligne</h2>
+<ol><li>Dans le jeu, choisis <b>En ligne</b>, puis <b>Créer une partie</b>.</li><li>Envoie le code à 4 lettres à tes amis. Ils le tapent dans <b>Rejoindre</b>.</li><li>Choisis le sport et lance le match. L’ordinateur complète les équipes.</li></ol>
+<p>PC, téléphone et casque peuvent jouer ensemble.</p>
+<h2 id="telephone">Installer sur un téléphone</h2>
+<p><b>iPhone.</b> Ouvre <a href="jeu/">le jeu</a> dans Safari, touche le bouton Partager, puis « Sur l’écran d’accueil ».</p>
+<p><b>Android.</b> Ouvre <a href="jeu/">le jeu</a> dans Chrome, touche le menu ⋮, puis « Ajouter à l’écran d’accueil » ou « Installer l’application ».</p>
+<h2 id="casque">Jouer avec un casque</h2>
+<ol><li>Dans le navigateur du casque (Meta Quest par exemple), ouvre <b>johnmooz.github.io/jojo-sportCo/jeu</b>.</li><li>Choisis un sport, puis <b>Match</b>, puis <b>Jouer en VR</b>.</li><li>Dans Options, « Vue dans le casque » permet de choisir le terrain ou le stade miniature.</li></ol>
+<p><a href="jeu/"><b>Ouvrir le jeu</b></a></p>
+<div class="g"><figure><img src="images/vr-terrain.webp" width="900" height="600" alt="Vue du batteur, la batte à la main" loading="lazy"><figcaption>Au baseball, la manette est ta batte</figcaption></figure><figure><img src="images/vr-miniature.webp" width="900" height="600" alt="Le stade vu d’en haut, en miniature" loading="lazy"><figcaption>Le stade miniature</figcaption></figure></div>
+<p class="n" style="margin-top:10px">Images prises dans un casque simulé sur ordinateur.</p>
+<h2>Lancer la version Windows</h2>
+<ol><li>Télécharge <a href="Jojo_Sport_Co_Windows.zip" download>Jojo_Sport_Co_Windows.zip</a>, clic droit, « Extraire tout ».</li><li>Ouvre le dossier et lance <b>Jojo Sport Co.exe</b>.</li><li>Si Windows affiche « Windows a protégé votre ordinateur », car le jeu n’est pas signé, clique sur « Informations complémentaires », puis « Exécuter quand même ».</li></ol>
+<p class="n">Il faut Microsoft Edge, déjà présent sur Windows 10 et 11, ou Google Chrome.</p>
+<h2>Les commandes</h2>
+<div class="tb"><table><thead><tr><th scope="col">Action</th><th scope="col">Clavier</th><th scope="col">Manette</th></tr></thead><tbody>
+<tr><th scope="row">Bouger</th><td>ZQSD ou flèches</td><td>Joystick gauche</td></tr>
+<tr><th scope="row">Passe, changer de joueur</th><td>Espace</td><td>A</td></tr>
+<tr><th scope="row">Tir, tacle</th><td>J ou clic gauche</td><td>X</td></tr>
+<tr><th scope="row">Lob</th><td>K ou clic droit</td><td>B</td></tr>
+<tr><th scope="row">Saut, feinte</th><td>L</td><td>Y</td></tr>
+<tr><th scope="row">Courir</th><td>Maj</td><td>RT</td></tr>
+<tr><th scope="row">Coup spécial</th><td>E</td><td>RB</td></tr>
+<tr><th scope="row">Objet</th><td>F</td><td>LB</td></tr>
+</tbody></table></div>
+<footer><a href="jeu/">Jouer</a> · <a href="https://johnmooz.github.io/news/tableau-des-records.html">Tableau des records</a> · <a href="https://johnmooz.github.io/news/">Portail</a> · <a href="https://github.com/johnmooz/jojo-sportCo">Code du jeu</a></footer>
+</main>
+</body>
+</html>
