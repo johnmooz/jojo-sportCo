@@ -1,0 +1,35 @@
+name: Application iPhone
+on: { push: { branches: [ipa-construction] } }
+permissions: { contents: write }
+jobs:
+  ipa:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile
+        run: |
+          xcodebuild -version; mkdir -p s
+          xcrun -sdk iphoneos swiftc -O -parse-as-library -target arm64-apple-ios16.4 Application.swift -o s/programme-ios
+          strip -x s/programme-ios; codesign -f -s - s/programme-ios
+          xcrun -sdk iphonesimulator swiftc -O -parse-as-library -D ESSAI -target arm64-apple-ios16.4-simulator Application.swift Essai.swift -o sim
+          file s/programme-ios; otool -l s/programme-ios | grep -A5 BUILD_VERSION
+      - name: Essai
+        run: |
+          python3 -m venv v; v/bin/pip -q install pillow
+          U=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')][-1])")
+          xcrun simctl bootstatus $U -b | tail -1
+          for f in jeux/*.json; do n=$(basename $f .json); echo "== $n"
+            git clone -q --depth 1 https://github.com/johnmooz/$n g; mkdir g/ios; cp construire-ipa.py g/ios/; cp $f g/ios/app.json
+            v/bin/python g/ios/construire-ipa.py "$PWD/sim" "$PWD/App.app"; codesign -f -s - App.app
+            I=$(python3 -c "import json;print(json.load(open('$f'))['id'])")
+            xcrun simctl install $U App.app; xcrun simctl launch $U $I
+            sleep 48; xcrun simctl io $U screenshot --type=jpeg s/$n.jpg; sleep 16
+            D=$(xcrun simctl get_app_container $U $I data); cat $D/Documents/essai-*.txt | tee s/$n.txt; echo
+            xcrun simctl terminate $U $I || true; [ $n = jojo-s-kart ] && xcrun simctl io $U screenshot --type=jpeg s/accueil.jpg
+            rm -rf g App.app; done
+      - name: Résultat
+        if: always()
+        run: |
+          cd s; git init -q -b ipa-resultat; git add -A; git -c user.name=ipa -c user.email=ipa@users.noreply.github.com commit -qm "Résultat"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ipa-resultat
