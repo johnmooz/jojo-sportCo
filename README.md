@@ -31,3 +31,7 @@ Dix sports collectifs en 3D : football, rugby, handball, basket, baseball, softb
 Bibliothèques : three.js et PeerJS (licence MIT), polices Bricolage Grotesque et Onest (OFL).
 
 Après une modification de `jeu/`, refaire l'APK et augmenter `versionCode` dans `apk/AndroidManifest.xml`. La clé de signature n'est pas dans le dépôt : sans elle, une nouvelle version demande de désinstaller l'ancienne.
+
+## Application iPhone et iPad
+
+`Jojo_Sport_Co.ipa` est fabriqué par `python3 ios/construire-ipa.py` (Python et Pillow, sans Mac). Après une modification de `jeu/`, augmenter `version` dans `ios/app.json` et relancer ce script. L'IPA n'est pas signé : Sideloadly ou AltStore le signe à l'installation. `ios/programme-ios` est `ios/Application.swift` compilé avec Xcode ; il ne change pas quand le jeu change.
