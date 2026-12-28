@@ -158,7 +158,7 @@ const VRX = new VR(view, {
 $('jouerVR').onclick = async () => { save(); try { await VRX.enter(); depart(); } catch (e) { console.warn(e); toast('Le casque n’a pas démarré. Vérifie qu’il est allumé, puis réessaie.'); } }; if (navigator.xr) navigator.xr.isSessionSupported('immersive-vr').then(v => { xrOK = v; rend(); }).catch(() => { });
 /* ================= démarrage ================= */
 window.__jeu = { get M() { return M; }, get T() { return T; }, C, boucle, view, NET, lance, defLocal, VA, show, VRX, set, touch, E: () => ecran, rend, termine };
-if (window.__appWindows || /[?&]app=windows/.test(location.search)) $('win').hidden = $('pageJeu').hidden = true;
+if (window.__appWindows || /[?&]app=/.test(location.search)) $('win').hidden = $('pageJeu').hidden = true;
 HighScore.init({ jeu: 'jojo-sportco', titre: 'Jojo Sport Co', page: 'jojo-sportco.html', mode: S().nom, position: 'aucun', cible: 'record' }); tuiles();
 (async () => { try { await Promise.all([document.fonts.load('800 40px "Bricolage Grotesque"'), document.fonts.load('700 40px "Onest"')]); } catch (e) { } show('accueil'); view.setVenue({ sport: C.sp, taille: C.taille, lieu: C.lieu, surf: C.surf, murs: C.murs }); view.snapM = true; if (!/[?&]test/.test(location.search)) view.R.setAnimationLoop(boucle); $('charge').classList.add('fini'); const c = /[?&]code=([A-Za-z]{4})/.exec(location.search); if (c) { show('ligne'); $('codeL').value = c[1].toUpperCase(); } window.__pret = 1; })();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });

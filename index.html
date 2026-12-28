@@ -22,7 +22,7 @@ h2{font-size:clamp(32px,5vw,46px);margin:54px 0 16px}
 p{margin:0 0 12px;max-width:66ch}header p{font-size:19px;font-weight:500;text-shadow:0 1px 10px #0b2a5b}
 .r{position:absolute;top:16px;left:16px;background:#0d1b35;color:#fff;padding:10px 16px;text-decoration:none;font-weight:600}
 a{color:#ffd400}a:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.liens{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.liens{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}
 .liens>div{border:2px solid #fff;background:#0f356f;padding:18px;display:flex;flex-direction:column}
 .liens h3{font-size:27px;margin-bottom:8px}.liens p{flex:1;font-size:16px;color:#d6e4fa}
 .bo{display:block;text-align:center;font-weight:700;color:#0d1b35;background:#fff;padding:14px 12px;text-decoration:none}.bo.un{background:#ffd400}.bo:hover{background:#cfe0fb}.bo.un:hover{background:#ffe566}
@@ -41,7 +41,8 @@ ol{padding-left:22px;max-width:66ch;margin:0 0 14px}li{margin:7px 0}
 <main class="w">
 <section class="liens" aria-label="Jouer">
 <div><h3>Dans le navigateur</h3><p>Sur ordinateur ou téléphone, sans rien installer. Clavier, manette ou écran tactile.</p><a class="bo un" href="jeu/">Jouer maintenant</a></div>
-<div><h3>iPhone et Android</h3><p>Ajoute le jeu à ton écran d’accueil : il s’ouvre en plein écran, comme une application.</p><a class="bo" href="#telephone">Installer sur mon téléphone</a></div>
+<div><h3>Android</h3><p>L’application pour téléphone et tablette, avec tout le jeu dedans. Elle marche sans internet.</p><a class="bo" href="Jojo_Sport_Co.apk" download>Télécharger l’APK (2 Mo)</a></div>
+<div><h3>iPhone et iPad</h3><p>Ajoute le jeu à ton écran d’accueil : il s’ouvre en plein écran, comme une application.</p><a class="bo" href="#iphone">Installer sur iPhone</a></div>
 <div><h3>Casque VR</h3><p>Sur le terrain à la place du joueur, ou avec le stade miniature posé devant toi.</p><a class="bo" href="#casque">Jouer avec un casque</a></div>
 <div><h3>PC Windows</h3><p>Une application à décompresser puis à lancer. Elle marche sans internet.</p><a class="bo" href="Jojo_Sport_Co_Windows.zip" download>Télécharger (4 Mo)</a></div>
 </section>
@@ -64,9 +65,11 @@ ol{padding-left:22px;max-width:66ch;margin:0 0 14px}li{margin:7px 0}
 <h2>Jouer en ligne</h2>
 <ol><li>Dans le jeu, choisis <b>En ligne</b>, puis <b>Créer une partie</b>.</li><li>Envoie le code à 4 lettres à tes amis. Ils le tapent dans <b>Rejoindre</b>.</li><li>Choisis le sport et lance le match. L’ordinateur complète les équipes.</li></ol>
 <p>PC, téléphone et casque peuvent jouer ensemble.</p>
-<h2 id="telephone">Installer sur un téléphone</h2>
-<p><b>iPhone.</b> Ouvre <a href="jeu/">le jeu</a> dans Safari, touche le bouton Partager, puis « Sur l’écran d’accueil ».</p>
-<p><b>Android.</b> Ouvre <a href="jeu/">le jeu</a> dans Chrome, touche le menu ⋮, puis « Ajouter à l’écran d’accueil » ou « Installer l’application ».</p>
+<h2 id="telephone">Installer sur Android</h2>
+<ol><li>Télécharge <a href="Jojo_Sport_Co.apk" download>Jojo_Sport_Co.apk</a> depuis ton téléphone, puis ouvre le fichier.</li><li>Si Android le demande, autorise ton navigateur à installer des applications.</li><li>Si Play Protect affiche un avertissement, choisis « Plus de détails », puis « Installer quand même ». L’application ne vient pas du Play Store, c’est normal.</li></ol>
+<p class="n">Android 7 ou plus récent. Internet sert seulement à jouer en ligne et à enregistrer les records. Sans APK : ouvre <a href="jeu/">le jeu</a> dans Chrome, menu ⋮, puis « Ajouter à l’écran d’accueil ».</p>
+<h2 id="iphone">Installer sur iPhone</h2>
+<p>Ouvre <a href="jeu/">le jeu</a> dans Safari, touche le bouton Partager, puis « Sur l’écran d’accueil ». Apple n’accepte pas les fichiers APK.</p>
 <h2 id="casque">Jouer avec un casque</h2>
 <ol><li>Dans le navigateur du casque (Meta Quest par exemple), ouvre <b>johnmooz.github.io/jojo-sportCo/jeu</b>.</li><li>Choisis un sport, puis <b>Match</b>, puis <b>Jouer en VR</b>.</li><li>Dans Options, « Vue dans le casque » permet de choisir le terrain ou le stade miniature.</li></ol>
 <p><a href="jeu/"><b>Ouvrir le jeu</b></a></p>

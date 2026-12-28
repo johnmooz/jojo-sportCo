@@ -6,6 +6,8 @@ Dix sports collectifs en 3D : football, rugby, handball, basket, baseball, softb
 
 **Version Windows : [Jojo_Sport_Co_Windows.zip](Jojo_Sport_Co_Windows.zip)** (décompresser, puis double-cliquer sur l'exécutable)
 
+**Android : [Jojo_Sport_Co.apk](Jojo_Sport_Co.apk)**
+
 ![Jojo Sport Co](jeu/img/partage.jpg)
 
 - PC, téléphone (tactile ou manette Bluetooth), casque VR (sur le terrain ou en stade miniature), application Windows
@@ -24,5 +26,8 @@ Dix sports collectifs en 3D : football, rugby, handball, basket, baseball, softb
 | `jeu/js/perso.js`, `jeu/js/objets3d.js`, `jeu/js/terrain.js`, `jeu/js/lieux.js`, `jeu/js/view.js` | personnages, ballons, terrains, décors, affichage |
 | `jeu/js/net.js`, `jeu/js/vr.js`, `jeu/js/input.js`, `jeu/js/audio.js` | réseau, casque, commandes, sons |
 | `windows/` | code du lanceur Windows (`sh construire.sh`) |
+| `apk/` | code de l'application Android (`bash construire-apk.sh`) |
 
 Bibliothèques : three.js et PeerJS (licence MIT), polices Bricolage Grotesque et Onest (OFL).
+
+Après une modification de `jeu/`, refaire l'APK et augmenter `versionCode` dans `apk/AndroidManifest.xml`. La clé de signature n'est pas dans le dépôt : sans elle, une nouvelle version demande de désinstaller l'ancienne.

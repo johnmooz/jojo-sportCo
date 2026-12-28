@@ -1,3 +1,5 @@
 windows/jeu/
 windows/sortie/
 windows/*.syso
+*.jks
+*.idsig
