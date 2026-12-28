@@ -1,0 +1,39 @@
+// Sculpteur : volumes fondus entre eux (champs de distance) changés en maillage lisse.
+import { THREE, V3, PI } from './gfx.js';
+export const lerp = (a, b, k) => a + (b - a) * k, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), ss = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
+/* fusion douce, creux doux */
+export const fu = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * .25; };
+export const cr = (a, b, k) => -fu(-a, b, k); // a moins b
+export const et = (a, b, k) => -fu(-a, -b, k); // a et b
+/* capsule conique et ellipsoïde */
+export const rc = (x, y, z, A, B, ra, rb) => { const dx = B[0] - A[0], dy = B[1] - A[1], dz = B[2] - A[2], px = x - A[0], py = y - A[1], pz = z - A[2]; let t = (px * dx + py * dy + pz * dz) / (dx * dx + dy * dy + dz * dz); t = t < 0 ? 0 : t > 1 ? 1 : t; const ex = px - dx * t, ey = py - dy * t, ez = pz - dz * t; return Math.sqrt(ex * ex + ey * ey + ez * ez) - ra - (rb - ra) * t; };
+export const el = (x, y, z, cx, cy, cz, a, b, c) => { x -= cx; y -= cy; z -= cz; const k0 = Math.sqrt((x / a) ** 2 + (y / b) ** 2 + (z / c) ** 2), k1 = Math.sqrt((x / a / a) ** 2 + (y / b / b) ** 2 + (z / c / c) ** 2); return k0 < 1e-6 ? -Math.min(a, b, c) : k0 * (k0 - 1) / k1; };
+export const bo = (x, y, z, cx, cy, cz, a, b, c, r) => { const X = Math.abs(x - cx) - a + r, Y = Math.abs(y - cy) - b + r, Z = Math.abs(z - cz) - c + r; return Math.sqrt(Math.max(X, 0) ** 2 + Math.max(Y, 0) ** 2 + Math.max(Z, 0) ** 2) + Math.min(Math.max(X, Y, Z), 0) - r; };
+export const pli = (x, y, z) => Math.sin(x * 31 + Math.sin(y * 17 + z * 9) * 1.7) * Math.sin(y * 23 + Math.sin(x * 13) * 1.3 + z * 11);
+/* f : champ, lo/hi : boîte, h : finesse. Rend une géométrie indexée avec normales du champ et creux assombris (ao). */
+export function sculpte(f, lo, hi, h) {
+  const n = [0, 1, 2].map(i => Math.ceil((hi[i] - lo[i]) / h / 4) * 4 + 1), [nx, ny, nz] = n, V = new Float32Array(nx * ny * nz).fill(1), at = (i, j, k) => (k * ny + j) * nx + i, vu = new Uint8Array(nx * ny * nz), B = 4, lim = h * B * 1.75;
+  for (let k = 0; k < nz - 1; k += B) for (let j = 0; j < ny - 1; j += B) for (let i = 0; i < nx - 1; i += B) { const d = f(lo[0] + (i + 2) * h, lo[1] + (j + 2) * h, lo[2] + (k + 2) * h), loin = Math.abs(d) > lim; for (let c = 0; c <= B; c++) for (let b = 0; b <= B; b++) for (let a = 0; a <= B; a++) { const q = at(i + a, j + b, k + c); if (vu[q]) continue; if (loin) V[q] = d; else { V[q] = f(lo[0] + (i + a) * h, lo[1] + (j + b) * h, lo[2] + (k + c) * h); vu[q] = 1; } } }
+  const id = new Int32Array(nx * ny * nz).fill(-1), P = [], N = [], O = [], I = [], C = [0, 1, nx, nx + 1, nx * ny, nx * ny + 1, nx * ny + nx, nx * ny + nx + 1], E = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]], e = h * .35, v = new Float32Array(8);
+  for (let k = 0; k < nz - 1; k++) for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+    const q = at(i, j, k); let m = 0; for (let c = 0; c < 8; c++) { v[c] = V[q + C[c]]; if (v[c] < 0) m |= 1 << c; } if (!m || m === 255) continue; let x = 0, y = 0, z = 0, w = 0; for (const [a, b] of E) if ((v[a] < 0) !== (v[b] < 0)) { const t = v[a] / (v[a] - v[b]); x += lerp(a & 1, b & 1, t); y += lerp(a >> 1 & 1, b >> 1 & 1, t); z += lerp(a >> 2, b >> 2, t); w++; }
+    x = lo[0] + (i + x / w) * h; y = lo[1] + (j + y / w) * h; z = lo[2] + (k + z / w) * h; let gx, gy, gz; for (let r = 0; r < 2; r++) { const d = f(x, y, z); gx = f(x + e, y, z) - f(x - e, y, z); gy = f(x, y + e, z) - f(x, y - e, z); gz = f(x, y, z + e) - f(x, y, z - e); const l = Math.hypot(gx, gy, gz) || 1; gx /= l; gy /= l; gz /= l; const s = clamp(d, -h * .5, h * .5) * .9; if (r < 1) { x -= gx * s; y -= gy * s; z -= gz * s; } }
+    id[q] = P.length / 3; P.push(x, y, z); N.push(gx, gy, gz); O.push(clamp(.35 + f(x + gx * .045, y + gy * .045, z + gz * .045) / .045 * .65, .45, 1));
+  }
+  const quad = (a, b, c, d) => { if (a < 0 || b < 0 || c < 0 || d < 0) return; const ux = P[c * 3] - P[a * 3], uy = P[c * 3 + 1] - P[a * 3 + 1], uz = P[c * 3 + 2] - P[a * 3 + 2], wx = P[d * 3] - P[b * 3], wy = P[d * 3 + 1] - P[b * 3 + 1], wz = P[d * 3 + 2] - P[b * 3 + 2]; const s = (uy * wz - uz * wy) * N[a * 3] + (uz * wx - ux * wz) * N[a * 3 + 1] + (ux * wy - uy * wx) * N[a * 3 + 2]; if (s > 0) I.push(a, b, c, a, c, d); else I.push(a, c, b, a, d, c); };
+  for (let k = 1; k < nz - 1; k++) for (let j = 1; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) { const q = at(i, j, k), s = V[q] < 0; if (s !== V[q + 1] < 0) quad(id[q], id[q - nx], id[q - nx - nx * ny], id[q - nx * ny]); if (s !== V[q + nx] < 0) quad(id[q], id[q - 1], id[q - 1 - nx * ny], id[q - nx * ny]); if (s !== V[q + nx * ny] < 0) quad(id[q], id[q - 1], id[q - 1 - nx], id[q - nx]); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('ao', new THREE.Float32BufferAttribute(O, 1)); g.setIndex(I); return g;
+}
+/* tube souple à rayon variable : mèches, sourcils, lèvres, lacets */
+export function meche(pts, r, n = 6, m = 6, plat = 1) {
+  const c = new THREE.CatmullRomCurve3(pts.map(p => new V3(...p))), P = [], N = [], I = [], R = k => { const u = k * (r.length - 1), i = Math.min(r.length - 2, u | 0); return lerp(r[i], r[i + 1], u - i); }, F = c.computeFrenetFrames(n, false), a = new V3(), b = new V3();
+  for (let i = 0; i <= n; i++) { const p = c.getPointAt(i / n), q = Math.max(1e-4, R(i / n)); for (let j = 0; j < m; j++) { const t = j / m * PI * 2; a.copy(F.normals[i]).multiplyScalar(Math.cos(t)).addScaledVector(F.binormals[i], Math.sin(t) * plat); b.copy(F.normals[i]).multiplyScalar(Math.cos(t) * plat).addScaledVector(F.binormals[i], Math.sin(t)).normalize(); P.push(p.x + a.x * q, p.y + a.y * q, p.z + a.z * q); N.push(b.x, b.y, b.z); if (i < n) { const k = i * m + j, l = i * m + (j + 1) % m; I.push(k, l, k + m, l, l + m, k + m); } } }
+  for (const [o, d] of [[0, 0], [n * m, 1]]) for (let j = 1; j < m - 1; j++) d ? I.push(o, o + j, o + j + 1) : I.push(o, o + j + 1, o + j); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setIndex(I); return g;
+}
+/* bande qui épouse une forme : bandeau, revers, rayure de chaussette. C : centre, U,W : axes du plan, H : axe de la bande */
+export function bande(f, C, U, W, H, larg, ep, n = 28) {
+  const P = [], N = [], I = [], prof = [[-1, 0], [-1, .8], [-.6, 1], [.6, 1], [1, .8], [1, 0]], m = prof.length;
+  for (let i = 0; i < n; i++) { const t = i / n * PI * 2, dx = U[0] * Math.cos(t) + W[0] * Math.sin(t), dy = U[1] * Math.cos(t) + W[1] * Math.sin(t), dz = U[2] * Math.cos(t) + W[2] * Math.sin(t); for (const [a, b] of prof) { const x = C[0] + H[0] * a * larg, y = C[1] + H[1] * a * larg, z = C[2] + H[2] * a * larg; let r = .3; for (let s = 0; s < 14; s++) { const d = f(x + dx * r, y + dy * r, z + dz * r); r -= d * .8; if (Math.abs(d) < 4e-4) break; } r += b * ep - .002; P.push(x + dx * r, y + dy * r, z + dz * r); const q = a * (b < .9 ? 1.4 : .3); const l = Math.hypot(1, q); N.push((dx + H[0] * q) / l, (dy + H[1] * q) / l, (dz + H[2] * q) / l); } for (let j = 0; j < m - 1; j++) { const a = i * m + j, b = ((i + 1) % n) * m + j; I.push(a, a + 1, b, a + 1, b + 1, b); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); // sens des faces
+  const v = i => new V3(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]), a = v(I[6]), k = v(I[7]).sub(a).cross(v(I[8]).sub(a)).dot(new V3(N[I[6] * 3], N[I[6] * 3 + 1], N[I[6] * 3 + 2])); if (k < 0) for (let i = 0; i < I.length; i += 3) [I[i + 1], I[i + 2]] = [I[i + 2], I[i + 1]]; g.setIndex(I); return g;
+}

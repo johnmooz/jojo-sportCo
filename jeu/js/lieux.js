@@ -1,6 +1,7 @@
 // Les huit lieux. Les tribunes sont rangées par côté pour s'effacer quand la caméra passe derrière.
 import { THREE, V3, PI, canvas, tex, std, rng, vnoise, fbm, grain, Batch, MAT, inst } from './gfx.js';
-import { foule, ciel, terrain as relief, detail, blobG, halo, tableau, palmier, palme, sapin, mont, sin, cos, hyp, lerp, clamp, sm } from './decor.js';
+import { foule } from './foule.js';
+import { ciel, terrain as relief, detail, blobG, halo, tableau, palmier, palme, sapin, mont, sin, cos, hyp, lerp, clamp, sm } from './decor.js';
 import { terrain } from './terrain.js';
 export { envMap } from './decor.js';
 const PUB = ['JOJO SPORT CO', 'LIMO’NADE', 'CHAUSSETTES RAPIDO', 'PANINI DU COIN', 'ALLEZ, ON JOUE'];
@@ -10,7 +11,7 @@ export function lieu(o, HL0, HW0) {
   const ecran = (x, y, z, w, ry = 0, rx = 0, g = G) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * .41), new THREE.MeshBasicMaterial({ map: sc.t, toneMapped: false, fog: false })); m.position.set(x, y, z); m.rotation.set(rx, ry, 0, 'YXZ'); g.add(m); return m; };
   /* gradins : côté, rangées, pas, couleurs, remplissage */
   const gradins = (k, n, O = {}) => { const b = bats[k], s = k[1] === 'p' ? 1 : -1, X = k[0] === 'x', d0 = O.d ?? .9, y0 = O.y ?? .3, pas = O.pas || .85, up = O.up || .42, len = O.len || ((X ? HW : HL) * 2 + (O.plus ?? 0)), base = X ? HL : HW; for (let i = 0; i < n; i++) { const d = base + d0 + i * pas, y = y0 + i * up, c = i & 1 ? O.c1 : O.c2; X ? b.box(MAT.mat, s * d, y / 2, 0, pas + .02, y, len, c) : b.box(MAT.mat, 0, y / 2, s * d, len, y, pas + .02, c); if (O.siege) { X ? b.box(MAT.satin, s * (d + .25), y + .22, 0, .08, .4, len - .4, O.siege) : b.box(MAT.satin, 0, y + .22, s * (d + .25), len - .4, .4, .08, O.siege); } const all = O.allee || 9; for (let a = -len / 2 + .4; a < len / 2 - .3; a += .64) { if (Math.abs((Math.abs(a) % all) - all / 2) < .55) continue; if (r() < (O.plein ?? .82)) seats[k].push(X ? [s * d, y + .02, a, s > 0 ? -PI / 2 : PI / 2] : [a, y + .02, s * d, s > 0 ? PI : 0]); } } return { d: base + d0 + n * pas, y: y0 + n * up, len }; };
-  LIEU[o.lieu]({ o, G, B, r, T, V, HL, HW, cote, bats, seats, ecran, gradins, hq, C }); G.add(B.build()); for (const k in cote) { cote[k].add(bats[k].build()); if (seats[k].length) V.foules.push(foule(cote[k], o.q > 1 ? seats[k] : seats[k].filter((_, i) => o.q ? i % 5 < 3 : i % 5 === 0), r)); } if (!V.lum) throw Error('lumière'); return V;
+  LIEU[o.lieu]({ o, G, B, r, T, V, HL, HW, cote, bats, seats, ecran, gradins, hq, C }); G.add(B.build()); for (const k in cote) { cote[k].add(bats[k].build()); if (seats[k].length) V.foules.push(foule(cote[k], o.q > 1 ? seats[k] : seats[k].filter((_, i) => o.q ? i % 10 < 7 : i % 3 === 0), r, o.q)); } V.equipes = e => V.foules.forEach(f => f.equipes && f.equipes(e)); if (!V.lum) throw Error('lumière'); return V;
 }
 const lum = (V, o) => { const G = V.g; G.add(new THREE.HemisphereLight(o.sky, o.gnd, o.hi)); const d = new THREE.DirectionalLight(o.sun, o.si); const R = Math.min(34, Math.max(V.HL, V.HW) + 1), p = o.pos.clone().normalize().multiplyScalar(R * 2.2); d.position.copy(p); d.castShadow = true; Object.assign(d.shadow.camera, { left: -R, right: R, top: R, bottom: -R, near: 1, far: R * 5 }); d.shadow.bias = -.0005; d.shadow.normalBias = .05; d.shadow.radius = 2.5; G.add(d, d.target); V.sun = d; V.sunOff = p; V.lum = 1; };
 const plan = (G, w, h, m, y = -.05) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); p.rotation.x = -PI / 2; p.position.y = y; p.receiveShadow = true; G.add(p); return p; };
