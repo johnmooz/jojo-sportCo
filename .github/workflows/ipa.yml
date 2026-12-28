@@ -1,5 +1,6 @@
 name: Application iPhone
 on: { push: { branches: [ipa-construction] } }
+concurrency: ipa
 permissions: { contents: write }
 jobs:
   ipa:
