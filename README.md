@@ -6,7 +6,7 @@ Dix sports collectifs en 3D : football, rugby, handball, basket, baseball, softb
 
 **Version Windows : [Jojo_Sport_Co_Windows.zip](Jojo_Sport_Co_Windows.zip)** (décompresser, puis double-cliquer sur l'exécutable)
 
-**Android : [Jojo_Sport_Co.apk](Jojo_Sport_Co.apk)**
+**Android et casque Meta Quest : [Jojo_Sport_Co.apk](Jojo_Sport_Co.apk)** (le même fichier)
 
 ![Jojo Sport Co](jeu/img/partage.jpg)
 
@@ -24,6 +24,7 @@ Dix sports collectifs en 3D : football, rugby, handball, basket, baseball, softb
 | `jeu/js/sports.js` | réglages : sports, ballons, sols, lieux, équipes, joueurs, coups spéciaux, objets |
 | `jeu/js/sim/` | règles, physique et ordinateurs (`terr` sports de terrain, `volley`, `prison`, `baseball`), copie réseau (`miroir`) |
 | `jeu/js/perso.js`, `jeu/js/objets3d.js`, `jeu/js/terrain.js`, `jeu/js/lieux.js`, `jeu/js/view.js` | personnages, ballons, terrains, décors, affichage |
+| `jeu/js/rendu.js`, `jeu/js/sols.js` | reflets, ombres douces, flou, étalonnage, relief des sols |
 | `jeu/js/net.js`, `jeu/js/vr.js`, `jeu/js/input.js`, `jeu/js/audio.js` | réseau, casque, commandes, sons |
 | `windows/` | code du lanceur Windows (`sh construire.sh`) |
 | `apk/` | code de l'application Android (`bash construire-apk.sh`) |

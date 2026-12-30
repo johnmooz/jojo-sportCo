@@ -10,6 +10,9 @@ apparaît parce que le programme n'est pas signé par un éditeur payant.
 Il faut Microsoft Edge (déjà présent sur Windows 10 et 11) ou Google Chrome.
 F11 : plein écran.
 
+Graphismes : le niveau « Console » est choisi au départ (reflets, ombres douces,
+flou d'arrière-plan). Si ton PC peine, baisse-le dans Options > Graphismes.
+
 Le jeu marche sans internet. Internet sert seulement à jouer en ligne avec
 un code et à enregistrer les records.
 

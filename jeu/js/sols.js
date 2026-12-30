@@ -1,5 +1,6 @@
 // Sols : relief fin de chaque surface et brins d'herbe autour de la caméra.
 import { THREE, PI, std, rng } from './gfx.js';
+import { REF } from './rendu.js';
 const BRUIT = `
 float hs(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}`;
@@ -15,9 +16,13 @@ const REL = {
   mixte: 'float f1=ns(w*110.),f2=ns(w*3.),f3=ns(w*28.);H=(f1*.007+f3*.008)*pr+f2*.012;K=.9+f2*.1+(f1-.5)*.3*pr+(f3-.5)*.12;',
   glace: 'float f1=ns(w*1.3),f2=ns(w*vec2(3.,60.)+f1*5.);H=f1*.002;K=.96+f1*.05+smoothstep(.8,.9,f2)*.05*pr;',
 };
-export function relief(m, sf) {
-  m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=vec2(position.x,-position.y);'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vW;float gH;' + BRUIT).replace('#include <map_fragment>', `#include <map_fragment>\n{vec2 w=vW;float pr=smoothstep(26.,5.,length(vViewPosition)),H=0.,K=1.;${REL[sf]}gH=H;diffuseColor.rgb*=K;}`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n{vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gr=sign(dt)*(dFdx(gH)*r1+dFdy(gH)*r2);normal=normalize(abs(dt)*normal-gr*smoothstep(34.,8.,length(vViewPosition)));}`); };
-  m.customProgramCacheKey = () => 'sol' + sf; return m;
+/* force du reflet et netteté, selon le sol */
+const BRIL = { parquet: [.5, 1.6], glace: [.62, 2.2], beton: [.0, 4] };
+export function relief(m, sf, neon) {
+  const br = neon ? [.7, 2.2] : BRIL[sf]; m.userData.reflet = br && br[0] > 0;
+  m.onBeforeCompile = s => { if (m.userData.reflet) Object.assign(s.uniforms, REF); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=vec2(position.x,-position.y);'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vW;float gH;' + BRUIT).replace('#include <map_fragment>', `#include <map_fragment>\n{vec2 w=vW;float pr=smoothstep(26.,5.,length(vViewPosition)),H=0.,K=1.;${REL[sf]}gH=H;diffuseColor.rgb*=K;}`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n{vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gr=sign(dt)*(dFdx(gH)*r1+dFdy(gH)*r2);normal=normalize(abs(dt)*normal-gr*smoothstep(34.,8.,length(vViewPosition)));}`); };
+  if (m.userData.reflet) { const f0 = m.onBeforeCompile; m.onBeforeCompile = s => { f0(s); s.vertexShader = s.vertexShader.replace('varying vec2 vW;', 'varying vec2 vW;varying vec4 vRf;uniform mat4 uRM;').replace('#include <project_vertex>', '#include <project_vertex>\nvRf=uRM*modelMatrix*vec4(transformed,1.);'); s.fragmentShader = s.fragmentShader.replace('varying vec2 vW;', 'varying vec2 vW;varying vec4 vRf;uniform sampler2D uRef;uniform float uRK;').replace('#include <opaque_fragment>', `if(uRK>0.){vec2 q=vRf.xy/vRf.w+(normal.xy-vNormal.xy)*${neon ? '.012' : '.04'};float F=${br[0].toFixed(2)}*(.3+.7*pow(1.-saturate(dot(normalize(vViewPosition),vNormal)),2.2));vec3 rf=(textureLod(uRef,q,${br[1].toFixed(1)}).rgb+textureLod(uRef,q+vec2(0.,.006),${(br[1] + 1).toFixed(1)}).rgb)*.5;outgoingLight=mix(outgoingLight,min(rf,vec3(1.1)),F*uRK);}\n#include <opaque_fragment>`); }; }
+  m.customProgramCacheKey = () => 'sol' + sf + (neon ? 1 : 0); return m;
 }
 /* brins : une nappe de touffes qui suit la caméra ; chaque brin prend la couleur du terrain sous lui */
 export function brins(map, FL, FW, sf, q, trou) {

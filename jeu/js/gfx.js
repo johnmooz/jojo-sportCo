@@ -11,7 +11,7 @@ export function fbm(n, x, y, o = 4) { let a = .5, s = 0; for (let i = 0; i < o; 
 /* grain : pose un bruit clair/foncé sur un canvas */
 export function grain(q, w, h, k, seed = 3) { const d = q.getImageData(0, 0, w, h), r = rng(seed); for (let i = 0; i < d.data.length; i += 4) { const n = (r() - .5) * k; d.data[i] += n; d.data[i + 1] += n; d.data[i + 2] += n; } q.putImageData(d, 0, 0); }
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _c = new THREE.Color(), _p = new V3(), _s = new V3(), Y = new V3(0, 1, 0);
-const PRIM = { box: () => new THREE.BoxGeometry(1, 1, 1), sph: () => new THREE.SphereGeometry(1, 14, 10), ico: () => new THREE.IcosahedronGeometry(1, 1), cyl: () => new THREE.CylinderGeometry(1, 1, 1, 14), cone: () => new THREE.ConeGeometry(1, 1, 10) };
+const PRIM = { box: () => new THREE.BoxGeometry(1, 1, 1), sph: () => new THREE.SphereGeometry(1, 14, 10), ico: () => { const g = new THREE.SphereGeometry(1, 12, 9), P = g.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), k = 1 + Math.sin(x * 5 + y * 3) * Math.sin(z * 5 + y * 4) * .09; P.setXYZ(i, x * k, y * k, z * k); } g.computeVertexNormals(); return g; }, cyl: () => new THREE.CylinderGeometry(1, 1, 1, 18), cone: () => new THREE.ConeGeometry(1, 1, 18) };
 const cache = {};
 /* accumule des formes colorées par matériau, puis les fusionne */
 export class Batch {
@@ -32,7 +32,7 @@ export class Batch {
 export const std = o => new THREE.MeshStandardMaterial({ roughness: .7, ...o });
 export const MAT = {
   mat: std({ vertexColors: true, roughness: .85 }), satin: std({ vertexColors: true, roughness: .45 }), metal: std({ vertexColors: true, roughness: .3, metalness: .85 }), gloss: std({ vertexColors: true, roughness: .16, metalness: .05 }),
-  flat: std({ vertexColors: true, roughness: .95, flatShading: true }), lum: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }),
+  flat: std({ vertexColors: true, roughness: .95 }), lum: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }),
 };
 export function inst(geo, mat, list, o = {}) { const m = new THREE.InstancedMesh(geo, mat, list.length); list.forEach((t, i) => { _e.set(...(t.r || [0, 0, 0])); m.setMatrixAt(i, _m.compose(_p.set(...t.p), _q.setFromEuler(_e), typeof t.s === 'number' ? _s.set(t.s, t.s, t.s) : _s.set(...(t.s || [1, 1, 1])))); if (t.c) m.setColorAt(i, _c.set(t.c)); }); m.castShadow = !!o.cast; m.receiveShadow = !!o.recv; m.frustumCulled = false; return m; }
 export function dispose(G) { G.traverse(o => { if (o.geometry) o.geometry.dispose(); const l = o.material ? Array.isArray(o.material) ? o.material : [o.material] : []; for (const m of l) if (!Object.values(MAT).includes(m)) { for (const k in m) if (m[k] && m[k].isTexture) m[k].dispose(); m.dispose(); } }); G.parent && G.parent.remove(G); }

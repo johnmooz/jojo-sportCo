@@ -60,7 +60,7 @@ func ouvrir(url string) {
 	if nav := navigateur(); nav != "" {
 		cmd := exec.Command(nav, "--app="+url, "--user-data-dir="+filepath.Join(dossier, "profil"), "--start-maximized", "--window-size=1440,900",
 			"--autoplay-policy=no-user-gesture-required", "--no-first-run", "--no-default-browser-check", "--disable-features=Translate",
-			"--disable-background-timer-throttling", "--disable-renderer-backgrounding")
+			"--force_high_performance_gpu", "--ignore-gpu-blocklist", "--disable-background-timer-throttling", "--disable-renderer-backgrounding")
 		if cmd.Start() == nil {
 			return
 		}
