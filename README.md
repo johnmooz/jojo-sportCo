@@ -24,7 +24,9 @@ Dix sports collectifs en 3D : football, rugby, handball, basket, baseball, softb
 | `jeu/js/sports.js` | réglages : sports, ballons, sols, lieux, équipes, joueurs, coups spéciaux, objets |
 | `jeu/js/sim/` | règles, physique et ordinateurs (`terr` sports de terrain, `volley`, `prison`, `baseball`), copie réseau (`miroir`) |
 | `jeu/js/perso.js`, `jeu/js/objets3d.js`, `jeu/js/terrain.js`, `jeu/js/lieux.js`, `jeu/js/view.js` | personnages, ballons, terrains, décors, affichage |
-| `jeu/js/rendu.js`, `jeu/js/sols.js` | reflets, ombres douces, flou, étalonnage, relief des sols |
+| `jeu/js/rendu.js` | reflets, ombres douces, bloom, lumière volumétrique, flou, étalonnage par lieu |
+| `jeu/js/pbr.js`, `jeu/js/sols.js` | matières PBR calculées au chargement (bois, pierre, métal, sable, bitume...), sols |
+| `jeu/js/gfx.js` | fabrique des décors : les formes répétées sont dessinées en une fois (instancing) |
 | `jeu/js/net.js`, `jeu/js/vr.js`, `jeu/js/input.js`, `jeu/js/audio.js` | réseau, casque, commandes, sons |
 | `windows/` | code du lanceur Windows (`sh construire.sh`) |
 | `apk/` | code de l'application Android (`bash construire-apk.sh`) |
